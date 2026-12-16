@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Arecanut Challenge</title>
+<meta name="theme-color" content="#0c2b24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;background:#0c2b24;overflow:hidden;overscroll-behavior:none}
+  body{display:grid;place-items:center;font-family:system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  #app{position:relative;width:min(100vw,calc(100dvh*.75));aspect-ratio:3/4;overflow:hidden;font-size:var(--u,4px);background:#f3dfb9;touch-action:none}
+  canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  #ui,.scr{position:absolute;inset:0}
+  #ui{pointer-events:none;touch-action:none}#ui>*{pointer-events:auto}
+  .scr{background-size:100% 100%;background-position:center}
+  .poster{background-image:url(assets/poster.jpg)}
+  .intro{background-image:url(assets/jungle.jpg)}
+  button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button:focus-visible{outline:.4em solid #fff;outline-offset:.2em}
+  .hot{position:absolute;left:27%;top:84.8%;width:46%;height:7.4%;border:0;border-radius:2.4em;background:transparent;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 1.2em .2em rgba(255,214,90,.5)}50%{box-shadow:0 0 2.6em .7em rgba(255,214,90,.95)}}
+  .hint{position:absolute;left:50%;bottom:1.4%;transform:translateX(-50%);padding:.45em 1.4em;border-radius:2em;background:rgba(40,25,5,.76);color:#ffe9a8;font-size:3em;font-weight:700;white-space:nowrap;animation:bob 1.6s infinite}
+  @keyframes bob{50%{transform:translateX(-50%) translateY(-.25em)}}
+  .plq{position:absolute;left:35%;top:1.2%;width:30%;height:5.2%;display:flex;gap:.5em;align-items:center;justify-content:center;border-radius:2em;background:#0f4a3a;border:.35em solid #d9a93a;color:#ffd23f;font-size:5em;text-shadow:0 0 .4em #ffb300}
+  .plq i,.dlg .stars i{font-style:normal;color:#3f5f52;text-shadow:none}
+  .ban{position:absolute;left:12.5%;top:6.2%;width:75%;height:18.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:1.6em;background:linear-gradient(#14614b,#0b3d31);border:.5em solid #e0b04a;box-shadow:0 0 0 .3em #0b3d31,0 .8em 2em rgba(0,0,0,.5),inset 0 0 2em rgba(0,0,0,.4)}
+  .ban b{font-size:10.5em;letter-spacing:.06em;line-height:1.1;background:linear-gradient(#fff2b0,#f2b92d 55%,#c8821a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .12em .08em rgba(0,0,0,.6))}
+  .ban small{margin-top:.4em;font-size:3.6em;color:#e9f6ee;letter-spacing:.1em;font-weight:700}
+  .arr{position:absolute;top:50%;width:9%;aspect-ratio:1;border-radius:50%;border:.3em solid #e0b04a;background:rgba(15,70,56,.85);color:#ffe9a8;font-size:7em;line-height:1}
+  .arr.l{left:3%}.arr.r{right:3%}.arr:disabled{opacity:.25;cursor:default}
+  .obj{position:absolute;left:10.5%;top:68.5%;width:79%;height:30.5%;border-radius:2em;background:linear-gradient(#123a46,#0a2833);border:.35em solid #3ec3e6;box-shadow:0 0 2em rgba(62,195,230,.6),inset 0 0 3em rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1em 3%}
+  .chip{padding:.2em 1.6em;border-radius:1em;background:#0b2230;border:.2em solid #d9a93a;color:#ffd666;font-size:2.8em;font-weight:800;letter-spacing:.14em}
+  .big{font-size:6em;font-weight:900;text-align:center;line-height:1.05;color:#7fe3ff;text-shadow:0 0 .5em #1aa6d6}
+  .big em{font-style:normal;color:#ffd666;text-shadow:0 0 .5em #d98a00}
+  .bar{display:flex;align-items:center;gap:1em;width:84%}.bar img{width:7%}
+  .bar span{position:relative;flex:1;height:4.4em;border-radius:3em;background:#08202a;border:.25em solid #d9a93a;overflow:hidden;display:grid;place-items:center}
+  .bar b{position:relative;font-size:3.4em;color:#fff}
+  .go{display:block;margin:.5em auto;padding:.7em 2.2em;border:0;border-radius:2em;font-weight:800;font-size:4.4em;color:#4a2c0a;background:linear-gradient(#ffe38a,#f2b92d 60%,#d38a14);box-shadow:0 .12em 0 #9b5f0a,0 .2em .5em rgba(0,0,0,.45)}
+  .obj .go{margin:0;padding:.42em 2em;font-size:3.7em}
+  .go:active{transform:translateY(.06em)}
+  .go small{display:block;font-size:.5em;font-weight:700;letter-spacing:.14em;opacity:.8}
+  .sm{margin:.3em;padding:.5em 1.3em;border-radius:2em;border:.2em solid #e0b04a;background:transparent;color:#ffe9a8;font-weight:700;font-size:3.8em}
+  .dlg{position:absolute;left:9%;top:12%;width:82%;padding:5% 6%;border-radius:2.4em;text-align:center;background:linear-gradient(rgba(16,70,56,.96),rgba(8,40,32,.96));border:.5em solid #e0b04a;box-shadow:0 1.4em 3em rgba(0,0,0,.55);color:#fff3d0}
+  .dlg h2{font-size:7em;line-height:1.1;color:#ffd666;text-shadow:0 0 .5em rgba(255,180,0,.6)}
+  .dlg p{font-size:3.9em;margin:.5em 0 .8em;line-height:1.5;color:#e9f6ee}
+  .dlg .stars{font-size:10em;color:#ffd23f;letter-spacing:.1em;text-shadow:0 0 .4em #ffb300}
+  #mute,#pause,.home{position:absolute;top:1.5%;width:8.5%;aspect-ratio:1;border-radius:50%;border:.25em solid rgba(224,176,74,.9);background:rgba(15,60,48,.78);color:#ffe9a8;font-size:4.2em;display:grid;place-items:center;z-index:5}
+  #mute{right:2.5%}#pause,.home{left:2.5%}#pause[hidden]{display:none}
+</style>
+</head>
+<body>
+<main id="app"><canvas id="cv"></canvas><div id="ui"></div><button id="pause" hidden aria-label="Pause">&#10074;&#10074;</button><button id="mute" aria-label="Sound on or off"></button></main>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const W = 360, H = 480, app = $("#app"), cv = $("#cv"), ctx = cv.getContext("2d"), ui = $("#ui");
+const dpr = Math.min(devicePixelRatio || 1, 3);
+cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+const fit = () => app.style.setProperty("--u", app.clientWidth / 100 + "px");
+addEventListener("resize", fit); fit();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- Saved progress ----------
+const KEY = "arecanut-challenge-v1";
+let data; try { data = { level: 1, stars: {}, best: {}, muted: false, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { data = { level: 1, stars: {}, best: {}, muted: false }; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };
+
+// ---------- Levels (data: add a line to add a level) ----------
+const LV = [
+  { name: "Harvest Begins", target: 25, total: 50, speed: 195, mix: { nut: 34, bat: 9, mon: 6, net: 1 } },
+  { name: "Monkey Business", target: 35, total: 68, speed: 245, mix: { nut: 44, bat: 12, mon: 10, net: 2 } },
+  { name: "The Great Raid", target: 45, total: 90, speed: 300, mix: { nut: 57, bat: 17, mon: 13, net: 3 } },
+];
+const LANES = [54, 137, 223, 306];   // the four top starting positions
+const IMGKEY = { nut: "nut", bat: "bat", mon: "mon", net: "net" };
+
+// ---------- Images ----------
+const FILES = { board: "board.jpg", basket: "basket.png", front: "basketFront.png", full: "basketFull.png", nut: "nut.png", bat: "bat.png", mon: "monkey.png", net: "net.png" };
+const IMG = {}; let pending = Object.keys(FILES).length;
+for (const k in FILES) { const i = new Image(); i.onload = i.onerror = () => { if (!--pending) boot(); }; i.src = "assets/" + FILES[k]; IMG[k] = i; }
+const SZ = (k, w) => ({ w, h: w * IMG[k].height / IMG[k].width });
+let SPR, BASK, RIM; const BW = 84;
+
+// ---------- Audio: everything is synthesized, no sound files ----------
+let ac, mg, mus, lead, sfx, noiseBuf, song = null, step = 0, nextT = 0, timer = 0, cur = "", wantSong = "";
+const SA = 62, SC = [0, 2, 4, 7, 9];   // Mohanam: Sa Ri Ga Pa Da
+const mid = (n) => SA + 12 * Math.floor(n / 5) + SC[((n % 5) + 5) % 5];
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function startSong(name) {
+  if (!ac || !name || !SONGS[name] || cur === name) return;
+  stopMusic(); cur = name; song = SONGS[name]; step = 0; nextT = ac.currentTime + .06;
+  timer = setInterval(tick, 25); tick();
+}
+function initAudio() {
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    ac = new C(); mg = ac.createGain(); mg.gain.value = data.muted ? 0 : .85; mg.connect(ac.destination);
+    mus = ac.createGain(); mus.gain.value = .6; mus.connect(mg); sfx = ac.createGain(); sfx.gain.value = .8; sfx.connect(mg);
+    lead = ac.createGain(); lead.connect(mus);
+    const dl = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); dl.delayTime.value = .3; fb.gain.value = .28; wet.gain.value = .32;
+    lead.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(mus);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ac.state === "running") {
+    if (wantSong && cur !== wantSong && st !== "paused") startSong(wantSong);
+  } else if (st !== "paused") {
+    ac.resume().then(() => {
+      if (ac.state === "running" && wantSong && st !== "paused") {
+        if (cur !== wantSong) startSong(wantSong);
+        else if (song) { nextT = ac.currentTime + .04; tick(); }
+      }
+    }).catch(() => {});
+  }
+}
+function blip(t, f0, f1, d, type = "sine", v = .3, out = sfx) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02);
+}
+function noise(t, d, type, f, v, out = sfx) {
+  const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; b.type = type; b.frequency.setValueAtTime(f[0], t);
+  if (f[1]) b.frequency.exponentialRampToValueAtTime(f[1], t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(b); b.connect(g); g.connect(out); s.start(t); s.stop(t + d + .02);
+}
+function flute(t, m, d, v = .22) {   // breathy flute with vibrato
+  const f = hz(m), o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain(), lp = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
+  o.type = "sine"; o.frequency.value = f; o2.type = "triangle"; o2.frequency.value = f * 2; g2.gain.value = .12;
+  lfo.frequency.value = 5.2; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.detune); lg.connect(o2.detune); lp.type = "lowpass"; lp.frequency.value = 3200;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .06); g.gain.setValueAtTime(v * .85, t + Math.max(.07, d - .1)); g.gain.linearRampToValueAtTime(.0001, t + d + .06);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(lead);
+  [o, o2, lfo].forEach((x) => { x.start(t); x.stop(t + d + .1); }); noise(t, .09, "bandpass", [f * 2], .05, lead);
+}
+function drone(t, m, d) {
+  const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.type = "sawtooth"; o.frequency.value = hz(m); lp.type = "lowpass"; lp.frequency.value = 480;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.06, t + .4); g.gain.setValueAtTime(.06, t + d - .4); g.gain.linearRampToValueAtTime(.0001, t + d);
+  o.connect(lp); lp.connect(g); g.connect(mus); o.start(t); o.stop(t + d + .05);
+}
+function drum(k, t) {   // D = dha (deep), n = na (ring), t = ta (tick), h = shaker
+  if (k === "D") blip(t, 190, 62, .26, "sine", .6, mus);
+  else if (k === "n") blip(t, 560, 500, .12, "triangle", .2, mus);
+  else if (k === "t") noise(t, .05, "bandpass", [2200], .2, mus);
+  else if (k === "h") noise(t, .03, "highpass", [7000], .09, mus);
+}
+const rep = (s, n) => s.repeat(n).split("");
+const SONGS = {
+  entry: { bpm: 80, len: 64, lv: .24, drone: [-5, -2], drums: rep("D...n.t.D.n.n.t.", 4),
+    lead: [[0,5,2],[2,6,2],[4,7,4],[8,8,4],[12,7,2],[14,6,2],[16,7,4],[20,6,2],[22,5,2],[24,4,4],[28,5,4],[32,8,2],[34,9,2],[36,10,4],[40,9,4],[44,8,2],[46,7,2],[48,8,4],[52,7,2],[54,6,2],[56,5,8]] },
+  p1: { bpm: 104, len: 32, lv: .2, drums: "D...n...t...n...D...n...t...n.t.".split(""), bass: [[0,-5,3],[8,-2,3],[16,-5,3],[24,-2,3]],
+    lead: [[0,5,2],[2,7,2],[4,8,2],[6,7,2],[8,5,4],[12,6,2],[14,7,2],[16,8,2],[18,9,2],[20,8,2],[22,7,2],[24,6,4],[28,5,4]] },
+  p2: { bpm: 118, len: 32, lv: .21, drums: "D.t.n.t.D...n.t.D.t.n.t.Dn..n.tn".split(""), bass: [[0,-5,3],[6,-5,2],[8,-2,3],[16,-5,3],[22,-3,2],[24,-2,3]],
+    lead: [[0,7,2],[2,8,2],[4,9,4],[8,8,2],[10,7,2],[12,6,4],[16,5,2],[18,6,2],[20,7,2],[22,9,2],[24,8,4],[28,7,2],[30,6,2]] },
+  p3: { bpm: 134, len: 32, lv: .22, drums: rep("Dhtnnhtn", 4), arp: [5, 7, 9, 7], bass: [[0,-5,2],[4,-5,2],[8,-2,2],[12,-2,2],[16,-5,2],[20,-5,2],[24,-3,2],[28,-2,2]],
+    lead: [[0,9,2],[2,8,2],[4,7,2],[6,8,2],[8,9,4],[12,10,2],[14,9,2],[16,8,2],[18,7,2],[20,6,2],[22,7,2],[24,8,4],[28,5,2],[30,7,2]] },
+};
+function playStep(s, i, t, sd) {
+  for (const [q, n, l] of s.lead) if (q === i) flute(t, mid(n), l * sd, s.lv);
+  if (s.bass) for (const [q, n, l] of s.bass) if (q === i) blip(t, hz(mid(n)), hz(mid(n)), l * sd, "triangle", .3, mus);
+  const d = s.drums[i % s.drums.length]; if (d !== ".") drum(d, t);
+  if (i === 0 && s.drone) s.drone.forEach((n) => drone(t, mid(n), s.len * sd + .1));
+  if (s.arp) { const f = hz(mid(s.arp[i % s.arp.length]) + 12); blip(t, f, f, sd * .8, "sine", .05, mus); }
+}
+function tick() {
+  if (!song || !ac || ac.state !== "running") return;
+  if (nextT < ac.currentTime - .2) nextT = ac.currentTime + .02;
+  const sd = 60 / song.bpm / 4;
+  while (nextT < ac.currentTime + .15) { playStep(song, step % song.len, nextT, sd); nextT += sd; step++; }
+}
+function music(name) { wantSong = name; if (!ac || ac.state !== "running") return; startSong(name); }
+function stopMusic(clearWant = false) { clearInterval(timer); timer = 0; song = null; cur = ""; if (clearWant) wantSong = ""; }
+const S = {
+  click: (t) => blip(t, 900, 700, .07, "sine", .22),
+  nut: (t) => { const f = hz(mid(5 + combo % 5)); blip(t, f, f, .22, "sine", .32); blip(t, f * 2, f * 2, .1, "triangle", .1); },
+  bat: (t) => blip(t, 320, 110, .32, "sawtooth", .22),
+  mon: (t) => { blip(t, 560, 200, .2, "square", .16); blip(t + .14, 480, 170, .2, "square", .14); },
+  net: (t) => [7, 9, 12].forEach((n, i) => { const f = hz(mid(n)); blip(t + i * .09, f, f, .3, "sine", .25); }),
+  open: (t) => { noise(t, .26, "bandpass", [400, 2600], .2); blip(t + .02, 700, 900, .08, "triangle", .12); },
+  tear: (t) => { noise(t, .4, "highpass", [1500, 900], .3); blip(t, 220, 60, .35, "sawtooth", .14); },
+  block: (t) => { blip(t, 500, 420, .15, "triangle", .2); blip(t + .06, 660, 560, .12, "triangle", .14); },
+  waste: (t) => blip(t, 200, 90, .2, "sine", .3),
+};
+const sfxPlay = (k) => { if (ac && !data.muted) try { S[k](ac.currentTime); } catch {} };
+function jingle(list, thud) {
+  if (!ac) return; const t = ac.currentTime + .05;
+  list.forEach(([d, n, l]) => { flute(t + d, mid(n), l, .26); const f = hz(mid(n) + 12); blip(t + d, f, f, .35, "sine", .12, sfx); });
+  if (thud) blip(t + thud, 120, 50, .5, "sine", .5, sfx); else [0, .2, .4, .6].forEach((d) => drum("n", t + d));
+}
+const WIN = [[0,5,.3],[.18,7,.3],[.36,8,.3],[.54,10,.3],[.72,12,1],[.72,8,1]], LOSE = [[0,8,.4],[.38,7,.4],[.76,5,.5],[1.2,4,1]];
+const muteUI = () => { $("#mute").textContent = data.muted ? "\u{1F507}" : "\u{1F50A}"; };
+
+// ---------- Game state ----------
+let st = "poster", lv = 1, L = LV[0], score = 0, sent = 0, queue = [], active = [], parts = [], pops = [], msg = null, spawnT = 0;
+let tx = W / 2, bx = W / 2, ty = 0, by = 0, baskRot = 0, bobP = 0, lastPy = null, activePtr = null, net = "none", openT = 0, open = 0, holdNet = false, keyNet = false, combo = 0, shake = 0, winT = 0, prevT = 0; const keys = {};
+const toast = (text, t = 2.6) => { msg = { text, t }; };
+const pop = (text, x, y, c) => pops.push({ text, x, y, c, t: 1 });
+const burst = (x, y, c, n) => { for (let i = 0; i < n; i++) parts.push({ x, y, vx: rnd(-110, 110), vy: rnd(-190, -30), l: rnd(.4, .8), c }); };
+
+function makeQueue(m) {
+  const others = [];
+  for (const k in m) if (k !== "nut") for (let i = 0; i < m[k]; i++) others.push(k);
+  const shufO = shuffle(others), lead = L.target < 35 ? 3 : 2;
+  let remNuts = Math.max(0, m.nut - lead);
+  const gaps = new Array(shufO.length + 1).fill(0);
+  const minGap = L.target < 35 ? 1 : 0;
+  for (let i = 0; i < shufO.length; i++) {
+    const g = Math.min(remNuts, minGap);
+    gaps[i] += g; remNuts -= g;
+  }
+  while (remNuts > 0) {
+    const idx = Math.floor(Math.random() * gaps.length);
+    if (gaps[idx] < 3 || remNuts > gaps.length * 2) { gaps[idx]++; remNuts--; }
+  }
+  const out = [];
+  for (let i = 0; i < lead; i++) out.push("nut");
+  for (let i = 0; i < shufO.length; i++) {
+    for (let j = 0; j < gaps[i]; j++) out.push("nut");
+    out.push(shufO[i]);
+  }
+  for (let j = 0; j < gaps[shufO.length]; j++) out.push("nut");
+  return out;
+}
+function spawn() {
+  let i = 0; if (queue[0] === "net" && score < Math.ceil(L.target * .4)) { i = queue.findIndex((k) => k !== "net"); if (i < 0) i = 0; }   // the net is precious: only once you are scoring well
+  const k = queue.splice(i, 1)[0], z = SPR[k], prev = active[active.length - 1]; sent++;
+  const lanes = prev && prev.y < H * .55 ? LANES.filter((x) => x !== prev.x) : LANES;
+  active.push({ k, x: lanes[Math.floor(Math.random() * lanes.length)], y: -z.h, w: z.w, h: z.h, a: rnd(0, 6), v: L.speed * rnd(.92, 1.08) });
+}
+function openNet(dur = .45) { if (net === "on") { if (openT <= 0 && !holdNet && !keyNet) sfxPlay("open"); openT = Math.max(openT, dur); } }
+function onBasketNet(px, py) { return Math.abs(px - bx) <= BW * .95 && py >= RIM + by - 85 && py <= H; }
+function land(it) {
+  const isOpen = openT > 0 || holdNet || keyNet, closed = net === "on" && !isOpen, rimY = RIM + by;
+  if (it.k === "nut") {
+    it.gone = true;
+    if (closed) { pop("Wasted!", bx, rimY - 30, "#b3261e"); sfxPlay("waste"); combo = 0; if (!land.hint) { land.hint = 1; toast("Press the basket or net to open it for nuts!"); } }
+    else { score++; combo++; pop("+1", bx, rimY - 30, "#2e7d32"); sfxPlay("nut"); burst(bx, rimY, "#f2b92d", 7); if (score >= L.target) win(); }
+  } else if (it.k === "net") {
+    it.gone = true; net = "on"; sfxPlay("net"); burst(bx, rimY - 10, "#fff1b0", 14); pop("Net on!", bx, rimY - 40, "#6a4a00");
+    if (!land.nHint) { land.nHint = 1; toast("Net on! Press the basket or net to open it"); }
+  } else if (closed) {
+    it.gone = true;
+    if (it.k === "mon") { net = "torn"; sfxPlay("tear"); shake = .3; pop("Net torn!", bx, rimY - 40, "#b3261e"); toast("The monkey tore the net!"); }
+    else { sfxPlay("block"); pop("Blocked!", bx, rimY - 40, "#6a4a00"); }
+  } else {
+    const hadNut = score > 0, n = it.k === "bat" ? 1 : 2;
+    score = Math.max(0, score - n); combo = 0; shake = .3; sfxPlay(it.k); pop("-" + n, bx, rimY - 30, "#b3261e"); burst(bx, rimY, "#b3261e", 10);
+    if (it.k === "bat") {
+      const dir = it.x < W / 2 ? -1 : 1;
+      it.flee = true; it.carry = hadNut; it.vx = dir * 340; it.vy = -150; it.y = rimY - 8;
+    } else { it.gone = true; }
+  }
+}
+function update(dt) {
+  if (keys.l) tx -= 420 * dt; if (keys.r) tx += 420 * dt;
+  tx = clamp(tx, BW / 2 + 4, W - BW / 2 - 4);
+  const prevBx = bx;
+  bx += clamp((tx - bx) * 18 * dt, -680 * dt, 680 * dt);
+  const vx = dt > 0 ? (bx - prevBx) / dt : 0;
+  if (lastPy === null) ty += (0 - ty) * Math.min(1, 4 * dt);
+  const nx = (bx - W / 2) / (W / 2), arcY = -6 * nx * nx;
+  const moveSpd = Math.min(1, Math.abs(vx) / 360);
+  if (Math.abs(vx) > 8) bobP += dt * (4 + 8 * moveSpd);
+  const circY = -(5 * moveSpd) - 3 * moveSpd * (1 - Math.cos(bobP));
+  const targetBy = clamp(ty + arcY + circY, -18, 0);
+  by += (targetBy - by) * Math.min(1, 16 * dt);
+  baskRot = clamp(vx * .00022, -.08, .08);
+  openT = Math.max(0, openT - dt);
+  const isOpen = net === "on" && (openT > 0 || holdNet || keyNet);
+  open = clamp(open + (isOpen ? 10 : -7) * dt, 0, 1);
+  spawnT -= dt;
+  if (spawnT <= 0 && queue.length) {
+    const falling = active.filter((x) => !x.flee), last = falling[falling.length - 1];
+    if (!last || last.y > H * .42) spawn();
+  }
+  for (const it of active) {
+    if (it.flee) { it.x += it.vx * dt; it.y += it.vy * dt; it.vy -= 140 * dt; it.a += dt * 10; continue; }
+    it.y += it.v * dt; it.a += dt * 3;
+    if (!it.done) {
+      const hitRim = it.y + it.h * .35 >= RIM + by;
+      if (hitRim && Math.abs(it.x - bx) < BW / 2 + it.w * .15) { it.done = true; land(it); if (st !== "play") return; }
+      else if (it.y + it.h * .35 >= RIM + 4) { it.done = true; }
+    }
+  }
+  active = active.filter((it) => !it.gone && it.y < H + 90 && (!it.flee || it.y > -90) && it.x > -90 && it.x < W + 90);
+  if (!queue.length && !active.length && st === "play") fail();
+}
+function fx(dt) {
+  parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; p.l -= dt; }); parts = parts.filter((p) => p.l > 0);
+  pops.forEach((p) => { p.y -= 34 * dt; p.t -= dt * .9; }); pops = pops.filter((p) => p.t > 0);
+  if (msg && (msg.t -= dt) <= 0) msg = null; shake = Math.max(0, shake - dt);
+}
+function win() {
+  st = "won"; active = []; stopMusic(true); jingle(WIN); winT = 0; open = 0;
+  const used = sent / L.total, stars = used <= .8 ? 3 : used <= .95 ? 2 : 1;
+  data.stars[lv] = Math.max(data.stars[lv] || 0, stars); data.best[lv] = Math.max(data.best[lv] || 0, score);
+  if (lv < LV.length) data.level = Math.max(data.level, lv + 1);
+  save(); win.stars = stars; setTimeout(() => { if (st === "won") showWin(); }, 1900);
+}
+function fail() { st = "lost"; stopMusic(true); jingle(LOSE, 1.2); setTimeout(() => { if (st === "lost") showLose(); }, 1500); }
+
+// ---------- Drawing ----------
+const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+function sprite(img, x, y, w, h, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.shadowColor = "rgba(70,35,0,.35)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3; ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
+}
+function drawNet() {
+  if (net === "none") return;
+  const w = BW + 26, h = w * IMG.net.height / IMG.net.width, nw = IMG.net.width, nh = IMG.net.height;
+  ctx.save(); ctx.translate(bx, RIM + by + 12); ctx.rotate(baskRot); ctx.globalAlpha = net === "torn" ? .85 : .96;
+  if (net === "torn") {
+    ctx.beginPath(); ctx.rect(-w, -h * 2, w * 2, h * 3); ctx.moveTo(-14, -h + 4); ctx.lineTo(-4, -h * .55); ctx.lineTo(-18, -h * .35); ctx.lineTo(2, -h * .12); ctx.lineTo(16, -h * .4); ctx.lineTo(8, -h * .62); ctx.lineTo(20, -h + 8); ctx.closePath(); ctx.clip("evenodd");
+    ctx.drawImage(IMG.net, -w / 2, -h, w, h);
+  } else if (open > .01 && nw > 0) {
+    ctx.save(); ctx.translate(-w * .28, -2); ctx.rotate(-.24 * open);
+    ctx.drawImage(IMG.net, 0, 0, nw / 2, nh, w * .28 - w / 2, 2 - h, w / 2, h); ctx.restore();
+    ctx.save(); ctx.translate(w * .28, -2); ctx.rotate(.24 * open);
+    ctx.drawImage(IMG.net, nw / 2, 0, nw / 2, nh, -w * .28, 2 - h, w / 2, h); ctx.restore();
+  } else {
+    ctx.drawImage(IMG.net, -w / 2, -h, w, h);
+  }
+  ctx.restore();
+}
+function drawBasket() {
+  const hw = BASK.w / 2, hh = BASK.h / 2;
+  ctx.save(); ctx.translate(bx, H - 4 - hh + by); ctx.rotate(baskRot);
+  ctx.save(); ctx.shadowColor = "rgba(70,35,0,.35)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+  ctx.drawImage(IMG.basket, -hw, -hh, BASK.w, BASK.h); ctx.restore();
+  if (score > 0) {
+    const p = Math.min(1, score / L.target);
+    const inCap = 22, inGoal = Math.max(1, Math.round(L.target * .68));
+    const inN = Math.min(inCap, Math.max(1, Math.round(score * inCap / inGoal)));
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(-hw * .86, -hh + 8); ctx.lineTo(hw * .86, -hh + 8);
+    ctx.lineTo(hw * .63, hh - 4); ctx.lineTo(-hw * .63, hh - 4); ctx.closePath(); ctx.clip();
+    let drawn = 0;
+    for (let r = 0; r < 4 && drawn < inN; r++) {
+      const cols = r >= 2 ? 6 : 5, ry = hh - 10 - r * 10;
+      for (let i = 0; i < cols && drawn < inN; i++) {
+        const rx = (i - (cols - 1) / 2 + (r % 2 ? .18 : -.18)) * 12.5;
+        sprite(IMG.nut, rx, ry, 15, 20, ((i + r) % 2 ? .26 : -.26));
+        drawn++;
+      }
+    }
+    ctx.restore();
+    if (p >= .65) {
+      const mN = Math.min(12, Math.max(1, Math.round(((p - .65) / .35) * 12)));
+      let md = 0;
+      const rows = [6, 4, 2];
+      for (let r = 0; r < rows.length && md < mN; r++) {
+        const cols = rows[r], ry = -hh + 10 - r * 9;
+        for (let i = 0; i < cols && md < mN; i++) {
+          const rx = (i - (cols - 1) / 2) * 12.5;
+          sprite(IMG.nut, rx, ry, 15, 20, ((i + r) % 2 ? .22 : -.22));
+          md++;
+        }
+      }
+    }
+  }
+  ctx.drawImage(IMG.front, -hw, -hh, BASK.w, BASK.h);
+  ctx.restore();
+}
+function hud() {
+  ctx.save(); ctx.fillStyle = "rgba(255,247,226,.82)"; ctx.strokeStyle = "#d9a93a"; ctx.lineWidth = 2; rr(42, 6, W - 84, 40, 12); ctx.fill(); ctx.stroke();
+  ctx.drawImage(IMG.nut, 52, 12, 17, 24); ctx.fillStyle = "#4a2c0a"; ctx.textBaseline = "middle"; ctx.font = "800 15px system-ui,sans-serif";
+  ctx.textAlign = "left"; ctx.fillText(score + " / " + L.target, 75, 22); ctx.textAlign = "center"; ctx.fillText("LEVEL " + lv, W / 2 + 18, 22);
+  ctx.textAlign = "right"; ctx.font = "700 12px system-ui,sans-serif"; ctx.fillText(queue.length + active.length + " left", W - 52, 22);
+  ctx.fillStyle = "rgba(90,50,8,.2)"; ctx.fillRect(52, 36, W - 104, 5); ctx.fillStyle = "#e0951a"; ctx.fillRect(52, 36, (W - 104) * Math.min(1, score / L.target), 5); ctx.restore();
+}
+function draw() {
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  const r = Math.max(W / IMG.board.width, H / IMG.board.height), bw = IMG.board.width * r, bh = IMG.board.height * r; ctx.drawImage(IMG.board, (W - bw) / 2, (H - bh) / 2, bw, bh);
+  if (shake > 0) ctx.translate(rnd(-4, 4), rnd(-4, 4));
+  for (const it of active) {
+    if (it.flee) {
+      const wob = Math.sin(it.a) * 3, rot = it.vx < 0 ? .24 : -.24;
+      if (it.carry) sprite(IMG.nut, it.x + wob + (it.vx < 0 ? -2 : 2), it.y + it.h * .42, 16, 22, rot * 1.4);
+      sprite(IMG.bat, it.x + wob, it.y, it.w, it.h, rot);
+      continue;
+    }
+    const wob = it.k === "bat" ? Math.sin(it.a * 2) * 5 : 0, rot = it.k === "mon" ? Math.sin(it.a) * .18 : it.k === "nut" ? Math.sin(it.a) * .25 : 0;
+    sprite(IMG[IMGKEY[it.k]], it.x + wob, it.y, it.w, it.h, rot);
+  }
+  if (st === "won") {
+    const w = 122, h = w * IMG.full.height / IMG.full.width, s = 1 + .03 * Math.sin(winT * 6); ctx.save(); ctx.translate(W / 2, H - 4 - h / 2); ctx.scale(s, s); sprite(IMG.full, 0, 0, w, h); ctx.restore();
+    if (Math.random() < .5) burst(W / 2 + rnd(-60, 60), H - h * .8 + rnd(-30, 30), "#ffd23f", 1);
+  } else {
+    drawBasket(); drawNet();
+  }
+  parts.forEach((p) => { ctx.globalAlpha = clamp(p.l * 2, 0, 1); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+  ctx.font = "800 17px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  pops.forEach((p) => { ctx.globalAlpha = clamp(p.t * 1.5, 0, 1); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,248,230,.9)"; ctx.strokeText(p.text, p.x, p.y); ctx.fillStyle = p.c; ctx.fillText(p.text, p.x, p.y); }); ctx.globalAlpha = 1;
+  ctx.restore();
+  hud();
+  if (msg) { ctx.save(); ctx.globalAlpha = clamp(msg.t * 2, 0, 1); ctx.font = "700 13px system-ui,sans-serif"; const w = ctx.measureText(msg.text).width + 28; ctx.fillStyle = "rgba(60,36,8,.86)"; rr(W / 2 - w / 2, 70, w, 30, 15); ctx.fill(); ctx.fillStyle = "#ffe9a8"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(msg.text, W / 2, 85); ctx.restore(); }
+}
+function frame(t) {
+  const dt = Math.min(.05, (t - prevT) / 1000 || 0); prevT = t;
+  if (st === "play") { update(dt); fx(dt); } else if (st === "won") { winT += dt; fx(dt); } else if (st === "lost") fx(dt);
+  if (st !== "poster" && st !== "intro") draw();
+  requestAnimationFrame(frame);
+}
+
+// ---------- Screens ----------
+const setUI = (html) => { ui.innerHTML = html; $("#pause").hidden = st !== "play"; };
+const starsHTML = (n) => "\u2605".repeat(n) + "<i>" + "\u2605".repeat(3 - n) + "</i>";
+function poster() { st = "poster"; setUI('<div class="scr poster"><button class="hot" data-a="play" aria-label="Play now"></button><div class="hint" id="hint">\u266A Tap to start</div></div>'); }
+function intro(n) {
+  lv = n; L = LV[n - 1]; st = "intro"; music("entry");
+  setUI(`<div class="scr intro"><button class="home" data-a="home" aria-label="Home">&#8962;</button><div class="plq">${starsHTML(data.stars[n] || 0)}</div>
+    <div class="ban"><b>LEVEL ${n}</b><small>STAGE 0${n}: ${L.name.toUpperCase()}</small></div>
+    <button class="arr l" data-a="prev" ${n > 1 ? "" : "disabled"} aria-label="Previous level">&#8249;</button><button class="arr r" data-a="next" ${n < data.level ? "" : "disabled"} aria-label="Next level">&#8250;</button>
+    <div class="obj"><span class="chip">OBJECTIVE</span><div class="big">COLLECT ${L.target}<br><em>ARECANUTS</em></div>
+    <div class="bar"><img src="assets/nut.png" alt=""><span><b>0 / ${L.target}</b></span></div>
+    <button class="go" data-a="start">START MISSION<small>TAP TO PLAY</small></button></div></div>`);
+}
+function start() {
+  st = "play"; score = 0; sent = 0; net = "none"; openT = open = 0; holdNet = keyNet = false; combo = 0; active = []; parts = []; pops = []; msg = null; shake = 0; spawnT = 1.4;
+  queue = makeQueue(L.mix); bx = tx = W / 2; ty = by = baskRot = bobP = 0; lastPy = activePtr = null; setUI(""); music("p" + lv); toast("Level " + lv + " \u00B7 Collect " + L.target + " arecanuts");
+}
+function showWin() {
+  const last = lv === LV.length;
+  setUI(`<div class="dlg"><h2>${last ? "Harvest Complete!" : "Level " + lv + " Complete!"}</h2><div class="stars">${starsHTML(win.stars)}</div>
+    <p>${score} arecanuts collected<br>${last ? "You cleared all 3 levels. More levels are coming soon!" : "Level " + (lv + 1) + " unlocked"}</p>
+    ${last ? '<button class="go" data-a="again">Play again</button>' : '<button class="go" data-a="nextlv">Next level</button><button class="sm" data-a="retry">Replay</button>'}<button class="sm" data-a="home">Home</button></div>`);
+}
+function showLose() {
+  setUI(`<div class="dlg"><h2>Try Again</h2><p>You collected ${score} of ${L.target} arecanuts.<br>Watch out for the bats and monkeys!</p><button class="go" data-a="retry">Try again</button><button class="sm" data-a="home">Home</button></div>`);
+}
+function pause() { if (st !== "play") return; st = "paused"; holdNet = keyNet = false; if (ac) ac.suspend(); setUI('<div class="dlg"><h2>Paused</h2><button class="go" data-a="resume">Resume</button><button class="sm" data-a="quit">Quit to home</button></div>'); }
+const A = {
+  play() { intro(data.level); }, start, retry: start, again() { intro(1); }, nextlv() { intro(lv + 1); },
+  prev() { if (lv > 1) intro(lv - 1); }, next() { if (lv < data.level) intro(lv + 1); },
+  home() { stopMusic(); poster(); music("entry"); }, quit() { if (ac) ac.resume().catch(() => {}); A.home(); },
+  resume() { st = "play"; setUI(""); initAudio(); },
+};
+ui.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; initAudio(); sfxPlay("click"); A[b.dataset.a](); });
+$("#pause").addEventListener("click", pause);
+$("#mute").addEventListener("click", () => { data.muted = !data.muted; save(); if (mg) mg.gain.value = data.muted ? 0 : .85; muteUI(); });
+
+// ---------- Input ----------
+const toBoard = (cx, cy) => { const r = cv.getBoundingClientRect(); return [(cx - r.left) * W / r.width, (cy - r.top) * H / r.height]; };
+const setPos = (cx, cy) => {
+  const [px, py] = toBoard(cx, cy);
+  tx = px;
+  if (lastPy !== null) ty = clamp(ty + (py - lastPy) * .35, -10, 0);
+  lastPy = py;
+};
+cv.addEventListener("pointerdown", (e) => {
+  if (e.isPrimary === false) return;
+  activePtr = e.pointerId; lastPy = null;
+  const [px, py] = toBoard(e.clientX, e.clientY);
+  setPos(e.clientX, e.clientY);
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  if (st === "play" && onBasketNet(px, py)) { openNet(); holdNet = true; }
+});
+cv.addEventListener("pointermove", (e) => {
+  if (activePtr !== null && e.pointerId !== activePtr) return;
+  setPos(e.clientX, e.clientY);
+});
+const endPtr = (e) => { if (e.pointerId === activePtr) { activePtr = null; lastPy = null; holdNet = false; } };
+cv.addEventListener("pointerup", endPtr);
+cv.addEventListener("pointercancel", endPtr);
+cv.addEventListener("touchmove", (e) => {
+  if (st === "play") e.preventDefault();
+  if (activePtr === null && e.touches[0]) setPos(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+const unlock = () => { if (!wantSong && (st === "poster" || st === "intro")) wantSong = "entry"; initAudio(); const h = $("#hint"); if (h) h.remove(); };
+["pointerdown", "touchstart", "click", "keydown"].forEach((ev) => addEventListener(ev, unlock, true));
+addEventListener("keydown", (e) => {
+  const k = e.key, idle = document.activeElement === document.body;
+  if (k === "ArrowLeft" || k === "a") keys.l = 1; else if (k === "ArrowRight" || k === "d") keys.r = 1;
+  else if (k === " " || k === "ArrowUp" || k === "w") { if (st === "play") { e.preventDefault(); openNet(); keyNet = true; } else if (idle) { const b = ui.querySelector(".hot,.go"); if (b) { e.preventDefault(); b.click(); } } }
+  else if (k === "Escape" || k === "p") { st === "paused" ? A.resume() : pause(); }
+  else if (k === "Enter" && st !== "play" && idle) { const b = ui.querySelector(".hot,.go"); if (b) b.click(); }
+});
+addEventListener("keyup", (e) => { const k = e.key; if (k === "ArrowLeft" || k === "a") keys.l = 0; if (k === "ArrowRight" || k === "d") keys.r = 0; if (k === " " || k === "ArrowUp" || k === "w") keyNet = false; });
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+function boot() {
+  SPR = { nut: SZ("nut", 36), bat: SZ("bat", 72), mon: SZ("mon", 54), net: SZ("net", 70) }; BASK = SZ("basket", 96); RIM = H - 4 - BASK.h + 13;
+  muteUI(); poster(); requestAnimationFrame(frame);
+}
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
